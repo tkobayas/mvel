@@ -258,10 +258,6 @@ import java.lang.annotation.Target;
  *       simple name with arguments fails with "No method candidates were found for method call"; a call without
  *       arguments works. Call it through the class ({@code Cls.m(..)}).</dd>
  *
- *   <dt>{@code "post-increment-expression"}</dt>
- *   <dd>MVEL3 transpiles post-increment in expressions (e.g. {@code hour++ < 61}) as pre-increment
- *       ({@code ++hour}), returning the incremented value instead of the pre-increment value.</dd>
- *
  *   <dt>{@code "word-logical-operator"}</dt>
  *   <dd>MVEL2 accepts {@code and} / {@code or} between boolean operands ({@code bal > 200 or bal < 100});
  *       MVEL3 fails with a parse error at the keyword. Use {@code &&} / {@code ||}.</dd>
@@ -296,8 +292,7 @@ public @interface KnownCompatibility {
      * {@code "set-index-access"}, {@code "list-to-array-coercion"},
      * {@code "non-public-input-type"}, {@code "runtime-type-method-resolution"},
      * {@code "naked-static-method-call"}, {@code "raw-collection-element-type"},
-     * {@code "static-import-method-call"}, {@code "post-increment-expression"},
-     * {@code "word-logical-operator"}.
+     * {@code "static-import-method-call"}, {@code "word-logical-operator"}.
      */
     String value();
 }

@@ -1084,8 +1084,13 @@ public class MVELToJavaRewriter {
 
         // Postfix returns the OLD value, so context.put("x", x++) would write the
         // pre-increment value.  Convert to the equivalent prefix form so the NEW
-        // value is what gets written back to the context.
+        // value is what gets written back to the context.  Inside an expression,
+        // a postfix form must still yield the OLD value: pass x before ++x to a
+        // helper that writes the new value and returns the old one.
+        boolean postfix = unaryExpr.getOperator() == UnaryExpr.Operator.POSTFIX_INCREMENT ||
+                          unaryExpr.getOperator() == UnaryExpr.Operator.POSTFIX_DECREMENT;
         ensurePrefixForm(unaryExpr);
+        Expression oldValue = unaryExpr.getExpression().clone();
 
         if (ctxClass.isAssignableFrom(Map.class)) {
             if (unaryExpr.getParentNode().get() instanceof ExpressionStmt) {
@@ -1094,10 +1099,13 @@ public class MVELToJavaRewriter {
                 putMethod.setArguments(NodeList.nodeList(new StringLiteralExpr(name), unaryExpr));
             } else {
                 Expression scope = handleParserResult(context.getParser().parseExpression(MVEL.class.getCanonicalName()));
-                MethodCallExpr putMethod = new MethodCallExpr(scope, "putMap");
+                MethodCallExpr putMethod = new MethodCallExpr(scope, postfix ? "putMapReturnOld" : "putMap");
                 unaryExpr.replace(putMethod);
                 putMethod.addArgument(new NameExpr(context.getEvaluatorInfo().contextDeclaration().name()));
                 putMethod.addArgument(new StringLiteralExpr(name));
+                if (postfix) {
+                    putMethod.addArgument(oldValue);
+                }
                 putMethod.addArgument(unaryExpr);
             }
         } else if (ctxClass.isAssignableFrom(List.class)) {
@@ -1108,10 +1116,13 @@ public class MVELToJavaRewriter {
                                                          unaryExpr));
             } else {
                 Expression scope = handleParserResult(context.getParser().parseExpression(MVEL.class.getCanonicalName()));
-                MethodCallExpr setMethod = new MethodCallExpr(scope, "setList");
+                MethodCallExpr setMethod = new MethodCallExpr(scope, postfix ? "setListReturnOld" : "setList");
                 unaryExpr.replace(setMethod);
                 setMethod.addArgument(MVELBuilder.CONTEXT_NAME);
                 setMethod.addArgument(new IntegerLiteralExpr(context.getEvaluatorInfo().indexOf(name)));
+                if (postfix) {
+                    setMethod.addArgument(oldValue);
+                }
                 setMethod.addArgument(unaryExpr);
             }
         }

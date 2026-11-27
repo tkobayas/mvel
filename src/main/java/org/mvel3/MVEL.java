@@ -252,4 +252,21 @@ public class MVEL {
         list.set(index, v);
         return v;
     }
+
+    /**
+     * Writes back the new value of a postfix increment or decrement and returns the old value,
+     * e.g. {@code x++} becomes {@code putMapReturnOld(map, "x", x, ++x)}.
+     */
+    public static <T> T putMapReturnOld(Map map, String key, T oldValue, T newValue) {
+        map.put(key, newValue);
+        return oldValue;
+    }
+
+    /**
+     * List counterpart of {@link #putMapReturnOld(Map, String, Object, Object)}.
+     */
+    public static <T> T setListReturnOld(List list, int index, T oldValue, T newValue) {
+        list.set(index, newValue);
+        return oldValue;
+    }
 }

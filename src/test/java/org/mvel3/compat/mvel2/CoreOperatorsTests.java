@@ -193,9 +193,7 @@ public class CoreOperatorsTests extends AbstractTest {
         new HashMap());
   }
 
-  // Category not isolated: post-increment hour++ transpiled as pre-increment ++hour.
   @Test
-  @KnownCompatibility("post-increment-expression")
   public void testIncrementInBooleanStatement() {
     assertEquals(true,
         test("hour++ < 61 && hour == 61"));

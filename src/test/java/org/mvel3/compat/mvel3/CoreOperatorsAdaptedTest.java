@@ -45,7 +45,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *   <li><b>isdef-operator</b>: {@code isdef} is rewritten using map {@code containsKey}.</li>
  *   <li><b>contains-operator / reserved-method-name</b>: {@code list contains x} / {@code list.contains(x)} is rewritten using {@code indexOf(x) >= 0}.</li>
  *   <li><b>this-reference</b>: methods and properties of the root context are accessed via named variables (e.g. {@code base.equalityCheck(..)}).</li>
- *   <li><b>post-increment-expression</b>: post-increment in expressions is decoupled from the boolean comparison.</li>
  * </ul>
  */
 public class CoreOperatorsAdaptedTest {
@@ -171,7 +170,7 @@ public class CoreOperatorsAdaptedTest {
   @Test
   public void testIncrementInBooleanStatement() {
     Evaluator<Map<String, Object>, Void, Boolean> eval = new MVEL().compileMapBlock(
-        "var old = hour; hour = hour + 1; return old < 61 && hour == 61;",
+        "return hour++ < 61 && hour == 61;",
         Boolean.class, Set.of(), Map.of("hour", Type.type(Integer.class)));
     Map<String, Object> vars = new HashMap<>();
     vars.put("hour", 60);
