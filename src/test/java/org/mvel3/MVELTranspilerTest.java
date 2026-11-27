@@ -130,6 +130,20 @@ class MVELTranspilerTest implements TranspilerTest {
 
 
     @Test
+    void testPostfixIncrementOnProperty() {
+        test(ctx -> ctx.addDeclaration("p", Person.class),
+             "p.age++;",
+             "p.setAge(p.getAge() + 1);");
+    }
+
+    @Test
+    void testPrefixDecrementOnProperty() {
+        test(ctx -> ctx.addDeclaration("p", Person.class),
+             "--p.age;",
+             "p.setAge(p.getAge() - 1);");
+    }
+
+    @Test
     void testAssignmentIncrementInFieldWithPrimitive() {
         test(ctx -> ctx.addDeclaration("p", Person.class),
              "p.age += 10;",

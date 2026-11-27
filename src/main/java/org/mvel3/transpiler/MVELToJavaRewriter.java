@@ -493,6 +493,17 @@ public class MVELToJavaRewriter {
                 } else if (unaryExpr.getOperator() == UnaryExpr.Operator.BITWISE_COMPLEMENT &&
                            unaryExpr.getExpression() instanceof BigDecimalLiteralExpr) {
                     throw new UnsupportedOperationException("BigDecimals cannot use bitwise compliment operators");
+                } else if (isIncrementOrDecrement(unaryExpr.getOperator()) &&
+                           unaryExpr.getExpression().isFieldAccessExpr() &&
+                           unaryExpr.getParentNode().orElse(null) instanceof ExpressionStmt) {
+                    // A property read through a getter cannot be incremented (p.getAge()++). As a statement
+                    // the value is unused, so rewrite p.age++ as p.age += 1, which is written through the setter.
+                    boolean increment = unaryExpr.getOperator() == UnaryExpr.Operator.PREFIX_INCREMENT ||
+                                        unaryExpr.getOperator() == UnaryExpr.Operator.POSTFIX_INCREMENT;
+                    AssignExpr assignExpr = new AssignExpr(unaryExpr.getExpression(), new IntegerLiteralExpr("1"),
+                                                           increment ? AssignExpr.Operator.PLUS : AssignExpr.Operator.MINUS);
+                    unaryExpr.replace(assignExpr);
+                    rewriteNode(assignExpr);
                 } else {
                     // No literal-folding special-case applies — recurse so the operand's children
                     // (NameExpr→ctx, FieldAccessExpr→getter, etc.) still get rewritten.

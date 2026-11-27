@@ -317,6 +317,21 @@ class MVELCompilerTest {
     }
 
     @Test
+    void testMapPostfixIncrementOnProperty() {
+        Map<String, Type<?>> types = Map.of("p", Type.type(Person.class));
+        Person p = new Person("yoda");
+        p.setAge(10);
+        Map<String, Object> vars = new HashMap<>(Map.of("p", p));
+
+        MVEL mvel = new MVEL();
+        Evaluator<Map<String, Object>, Void, Integer> evaluator =
+                mvel.compileMapBlock("p.age++;\nreturn p.age;", Integer.class, getImports(), types);
+
+        assertThat(evaluator.eval(vars)).isEqualTo(11);
+        assertThat(p.getAge()).isEqualTo(11);
+    }
+
+    @Test
     void testListPostfixIncrementReturn() {
         Declaration[] types = new Declaration[]{new Declaration("count", int.class)};
         List<Object> vars = new ArrayList<>(List.of(0));
